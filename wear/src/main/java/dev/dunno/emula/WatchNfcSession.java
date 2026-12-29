@@ -8,7 +8,7 @@ final class WatchNfcSession {
         boolean isRaw() { return this != OEM; }
 
         // Only a direct experimental Raw start asks for approval. WATCH_NFC_A is
-        // restricted to catalogued Watch7 models, including its single Raw retry.
+        // restricted to catalogued watch models, including its single Raw retry.
         boolean requiresRawConsent() { return this == RAW; }
     }
 
@@ -51,7 +51,7 @@ final class WatchNfcSession {
         BeforeWriteFailure(Exception cause) { super(cause); }
     }
 
-    /** A definite incompatibility with the Watch7 profile, never a transport or storage error. */
+    /** A definite incompatibility with the watch NFC-A profile, not a transport or storage error. */
     static final class ProfileFailure extends IllegalStateException {
         ProfileFailure(String reason) { super(reason); }
         ProfileFailure(String reason, Exception cause) { super(reason, cause); }

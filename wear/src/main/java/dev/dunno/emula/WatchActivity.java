@@ -797,11 +797,11 @@ public final class WatchActivity extends Activity {
         addText(getString(R.string.settings), 18, Color.WHITE);
         button(getString(R.string.setup), () -> navigate(Screen.SETUP));
         button(getString(R.string.diagnostics), this::openDiagnostics);
-        if (!WatchNfcRuntime.isGalaxyWatch7() || activationPath() != WatchNfcSession.Path.WATCH_NFC_A) {
+        if (!WatchNfcRuntime.usesWatchNfcAProfile() || activationPath() != WatchNfcSession.Path.WATCH_NFC_A) {
             addNfcProfileButton();
         }
         button(getString(R.string.language), () -> navigate(Screen.LANGUAGE));
-        if (!WatchNfcRuntime.isGalaxyWatch7() && WatchNfcRuntime.isRawAvailable(this)) {
+        if (!WatchNfcRuntime.usesWatchNfcAProfile() && WatchNfcRuntime.isRawAvailable(this)) {
             boolean rawForced = WatchNfcRuntime.isRawModeForced(this);
             Button[] rawToggleHolder = new Button[1];
             rawToggleHolder[0] = button(rawForced ? "✓ " + getString(R.string.raw_mode) : getString(R.string.raw_mode), () -> {
@@ -812,7 +812,7 @@ public final class WatchActivity extends Activity {
             });
             rawToggleHolder[0].setSelected(rawForced);
         }
-        if (!WatchNfcRuntime.isGalaxyWatch7() && hasRawConsent()) {
+        if (!WatchNfcRuntime.usesWatchNfcAProfile() && hasRawConsent()) {
             button(getString(R.string.disable_experimental), () -> runTask(() -> {
                 WatchNfcSession.Pending current = store.load();
                 if (current != null && current.path.isRaw()) {
@@ -1391,7 +1391,8 @@ public final class WatchActivity extends Activity {
                 .append("\nNFC adapter: ").append(adapter != null).append('\n').append(adapterEvidence)
                 .append("\nNFC enabled: ").append(adapter != null && adapter.isEnabled())
                 .append("\nExperimental raw consent for current firmware: ")
-                .append(WatchNfcRuntime.isGalaxyWatch7() ? "not required for Watch7" : String.valueOf(hasRawConsent()))
+                .append(WatchNfcRuntime.usesWatchNfcAProfile()
+                        ? "not required for this catalogued watch profile" : String.valueOf(hasRawConsent()))
                 .append("\nRaw NCI API: ").append(LegacyNfcDiagnostics.isRawNciApiAvailable(this))
                 .append("\nPolling method (foreground): ").append(LegacyNfcController.pollingMethod(this))
                 .append("\nAvailable activation path: ").append(activationPath())

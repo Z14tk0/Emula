@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Galaxy Watch7 keeps its NFC-A response parameters and controller-specific control bits. */
+/** Keeps the watch's NFC-A response parameters and controller-specific control bits. */
 final class WatchNfcAProfile {
     private static final int UID = 0x33;
     private static final int CONTROL = 0x85;

@@ -5,13 +5,24 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 public class WatchActivationPolicyTest {
-    @Test public void watch7EligibilityIsIndependentOfRegion() {
+    @Test public void watchNfcAProfileEligibilityIsModelSpecificAndIndependentOfRegion() {
         for (String model : new String[] {"SM-L300", "SM-L305F", "SM-L310", "SM-L315U", "SM-L315Z"}) {
-            assertTrue(WatchActivationPolicy.cataloguedWatch7("Samsung", model));
+            assertTrue(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", model));
         }
-        assertFalse(WatchActivationPolicy.cataloguedWatch7("Samsung", "SM-L355F"));
-        assertFalse(WatchActivationPolicy.cataloguedWatch7("Samsung", "SM-L3100"));
-        assertFalse(WatchActivationPolicy.cataloguedWatch7("Google", "SM-L310"));
+        assertTrue(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L715F"));
+        assertFalse(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L355F"));
+        assertFalse(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L3100"));
+        assertFalse(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L715U"));
+        assertFalse(WatchActivationPolicy.cataloguedWatchNfcAProfile("Google", "SM-L310"));
+    }
+
+    @Test public void ultra2UsesTheAutomaticProfileWhenRawAccessIsRecoverable() {
+        assertEquals(WatchNfcSession.Path.WATCH_NFC_A,
+                WatchActivationPolicy.select(36, true, true, true, true,
+                        WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L715F")));
+        assertEquals(WatchNfcSession.Path.OEM,
+                WatchActivationPolicy.select(36, true, true, true, false,
+                        WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L715F")));
     }
 
     @Test public void onlyDirectExperimentalRawRequiresAPrompt() {
@@ -21,7 +32,7 @@ public class WatchActivationPolicyTest {
         assertTrue(WatchNfcSession.Path.WATCH_NFC_A.isRaw());
     }
 
-    @Test public void watch7UsesTheAutomaticProfileWithOrWithoutOem() {
+    @Test public void cataloguedWatchesUseTheAutomaticProfileWithOrWithoutOem() {
         for (int sdk : new int[]{35, 36, 37}) {
             for (boolean oem : new boolean[]{true, false}) {
                 assertEquals(WatchNfcSession.Path.WATCH_NFC_A,

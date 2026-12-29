@@ -67,7 +67,7 @@ final class WatchHardwareBackend implements WatchNfcSession.Backend {
         evidence.append("\nWATCH NFC-A → RAW fallback: ").append(reason.getMessage()).append('\n');
         WatchNfcRuntime.requireNfc(context, NfcAdapter.getDefaultAdapter(context));
         if (WatchNfcRuntime.path(context) != WatchNfcSession.Path.WATCH_NFC_A) {
-            throw new IllegalStateException("Watch7 raw fallback unavailable");
+            throw new IllegalStateException("Watch NFC-A raw fallback unavailable");
         }
         return watchProfile(RawOperationReport.Operation.DIAGNOSTIC_GET_CONFIG,
                 profile -> profile.fallbackSnapshot(restored));
