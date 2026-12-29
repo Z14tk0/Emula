@@ -34,7 +34,7 @@ When you return to the list, Emula checks untimed Android OEM sessions, includin
 
 ### Galaxy Watch7 and Galaxy Watch Ultra 2
 
-On catalogued Galaxy Watch7 models, and Galaxy Watch Ultra 2 `SM-L715F`, Emula automatically uses a profile based on [xangin’s Watch7 experiment](https://github.com/ch3sh1re/Emula/issues/25) when Raw NFC and background polling control are available. It saves the original settings, applies the card’s full UID and checks the result. The profile is confirmed on Watch7; reader compatibility and restoration on `SM-L715F` remain unverified and need owner testing. Switching UID lengths also needs device testing.
+On catalogued Galaxy Watch7 models, Emula automatically uses a profile based on [xangin’s Watch7 experiment](https://github.com/ch3sh1re/Emula/issues/25) when Raw NFC and background polling control are available. Galaxy Watch Ultra 2 `SM-L715F` keeps its existing activation mode and NFC profile selector by default. To try the same RF-preserving profile, enable **Watch7-compatible RF profile** in Settings; the normal profile selector is hidden while this mode is active because its overrides do not apply. Reader compatibility and restoration on `SM-L715F` remain unverified and need owner testing. Switching UID lengths also needs device testing.
 
 If a watch rejects the snapshot request or activation, or returns incomplete or mismatched settings, Emula can retry once in Raw mode. It verifies recovery after any write, takes a fresh snapshot and keeps the original timer deadline. Timeouts, storage errors or unverified recovery stop activation. Diagnostics explain the retry.
 

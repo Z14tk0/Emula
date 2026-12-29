@@ -4,9 +4,18 @@ package dev.dunno.emula;
 final class WatchActivationPolicy {
     private WatchActivationPolicy() {}
 
-    static boolean cataloguedWatchNfcAProfile(String manufacturer, String model) {
-        return RawNfcDeviceCatalog.hasWatchNfcAProfile(manufacturer, model)
+    static boolean cataloguedWatch7(String manufacturer, String model) {
+        return RawNfcDeviceCatalog.isGalaxyWatch7(manufacturer, model)
                 && RawNfcDeviceCatalog.isSupported(manufacturer, model);
+    }
+
+    static boolean cataloguedWatchUltra2(String manufacturer, String model) {
+        return RawNfcDeviceCatalog.isGalaxyWatchUltra2(manufacturer, model)
+                && RawNfcDeviceCatalog.isSupported(manufacturer, model);
+    }
+
+    static boolean usesWatchNfcAProfile(boolean watch7, boolean ultra2, boolean ultra2OptIn) {
+        return watch7 || ultra2 && ultra2OptIn;
     }
 
     static WatchNfcSession.Path select(int sdk, boolean watch, boolean oem,

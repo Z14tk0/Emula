@@ -13,14 +13,34 @@ import java.util.concurrent.Executors;
 /** The activity, tile and stop alarm share one queue and the same recovery record. */
 final class WatchNfcRuntime {
     static final ExecutorService WORK = Executors.newSingleThreadExecutor();
+    private static final String WATCH_NFC_A_PROFILE = "watch_nfc_a_profile";
 
     // Separate from the activation report, including when the tile started the card.
     static volatile String lastResume = "";
 
     private WatchNfcRuntime() {}
 
-    static boolean usesWatchNfcAProfile() {
-        return WatchActivationPolicy.cataloguedWatchNfcAProfile(Build.MANUFACTURER, Build.MODEL);
+    static boolean isGalaxyWatch7() {
+        return WatchActivationPolicy.cataloguedWatch7(Build.MANUFACTURER, Build.MODEL);
+    }
+
+    static boolean isGalaxyWatchUltra2() {
+        return WatchActivationPolicy.cataloguedWatchUltra2(Build.MANUFACTURER, Build.MODEL);
+    }
+
+    static boolean isWatchNfcAProfileEnabled(Context context) {
+        return context.getSharedPreferences("watch_experiments", Context.MODE_PRIVATE)
+                .getBoolean(WATCH_NFC_A_PROFILE, false);
+    }
+
+    static void setWatchNfcAProfileEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences("watch_experiments", Context.MODE_PRIVATE)
+                .edit().putBoolean(WATCH_NFC_A_PROFILE, enabled).apply();
+    }
+
+    static boolean usesWatchNfcAProfile(Context context) {
+        return WatchActivationPolicy.usesWatchNfcAProfile(
+                isGalaxyWatch7(), isGalaxyWatchUltra2(), isWatchNfcAProfileEnabled(context));
     }
 
     static boolean isRawModeForced(Context context) {
@@ -34,14 +54,14 @@ final class WatchNfcRuntime {
     }
 
     static boolean isRawAvailable(Context context) {
-        boolean usesWatchProfile = usesWatchNfcAProfile();
+        boolean usesWatchProfile = usesWatchNfcAProfile(context);
         Context pollingContext = usesWatchProfile ? context.getApplicationContext() : context;
         return LegacyNfcDiagnostics.isRawNciApiAvailable(context)
                 && !"UNAVAILABLE".equals(LegacyNfcController.pollingMethod(pollingContext));
     }
 
     static WatchNfcSession.Path path(Context context) {
-        boolean usesWatchProfile = usesWatchNfcAProfile();
+        boolean usesWatchProfile = usesWatchNfcAProfile(context);
         // The tile and timed recovery have no foreground Activity.
         Context pollingContext = usesWatchProfile ? context.getApplicationContext() : context;
         return WatchActivationPolicy.select(Build.VERSION.SDK_INT,

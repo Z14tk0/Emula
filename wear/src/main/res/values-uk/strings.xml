@@ -29,6 +29,7 @@
     <string name="sak_auto">Авто</string>
     <string name="sak_error">Введіть 2 HEX-символи</string>
     <string name="raw_mode">Режим Raw</string>
+    <string name="watch7_compatibility_profile">Експериментальний RF-профіль сумісності з Watch7</string>
     <string name="card_sak_requires_raw">Цей режим NFC не може застосувати користувацький SAK. Увімкніть режим Raw або використайте Авто SAK.</string>
     <string name="card_active">Картка «%1$s» активна</string>
     <string name="deactivate">Деактивувати</string>

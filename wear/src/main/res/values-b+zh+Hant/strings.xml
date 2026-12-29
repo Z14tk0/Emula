@@ -29,6 +29,7 @@
     <string name="sak_auto">自動</string>
     <string name="sak_error">請輸入 2 位十六進位字元</string>
     <string name="raw_mode">Raw 模式</string>
+    <string name="watch7_compatibility_profile">實驗性 Watch7 相容 RF 設定檔</string>
     <string name="card_sak_requires_raw">此 NFC 模式無法套用自訂 SAK。請啟用 Raw 模式或使用自動 SAK。</string>
     <string name="card_active">「%1$s」卡片使用中</string>
     <string name="deactivate">停用</string>

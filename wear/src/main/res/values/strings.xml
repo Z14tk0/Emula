@@ -32,6 +32,7 @@
     <string name="sak_auto">Auto</string>
     <string name="sak_error">Enter 2 HEX characters</string>
     <string name="raw_mode">Raw mode</string>
+    <string name="watch7_compatibility_profile">Experimental Watch7-compatible RF profile</string>
     <string name="card_sak_requires_raw">This NFC mode cannot apply a custom SAK. Enable Raw mode or use Auto SAK.</string>
     <string name="card_active">Card %1$s is active</string>
     <string name="deactivate">Deactivate</string>

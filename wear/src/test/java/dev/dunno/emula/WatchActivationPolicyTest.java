@@ -5,24 +5,28 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 public class WatchActivationPolicyTest {
-    @Test public void watchNfcAProfileEligibilityIsModelSpecificAndIndependentOfRegion() {
+    @Test public void watchNfcAProfileModelsAreExactAndSamsungSpecific() {
         for (String model : new String[] {"SM-L300", "SM-L305F", "SM-L310", "SM-L315U", "SM-L315Z"}) {
-            assertTrue(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", model));
+            assertTrue(WatchActivationPolicy.cataloguedWatch7("Samsung", model));
         }
-        assertTrue(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L715F"));
-        assertFalse(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L355F"));
-        assertFalse(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L3100"));
-        assertFalse(WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L715U"));
-        assertFalse(WatchActivationPolicy.cataloguedWatchNfcAProfile("Google", "SM-L310"));
+        assertTrue(WatchActivationPolicy.cataloguedWatchUltra2("Samsung", "SM-L715F"));
+        assertFalse(WatchActivationPolicy.cataloguedWatch7("Samsung", "SM-L355F"));
+        assertFalse(WatchActivationPolicy.cataloguedWatch7("Samsung", "SM-L3100"));
+        assertFalse(WatchActivationPolicy.cataloguedWatchUltra2("Samsung", "SM-L715U"));
+        assertFalse(WatchActivationPolicy.cataloguedWatch7("Google", "SM-L310"));
     }
 
-    @Test public void ultra2UsesTheAutomaticProfileWhenRawAccessIsRecoverable() {
-        assertEquals(WatchNfcSession.Path.WATCH_NFC_A,
-                WatchActivationPolicy.select(36, true, true, true, true,
-                        WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L715F")));
+    @Test public void ultra2ProfileIsOptInAndLeavesExistingProfileSelectionAvailableByDefault() {
+        boolean watch7 = WatchActivationPolicy.cataloguedWatch7("Samsung", "SM-L715F");
+        boolean ultra2 = WatchActivationPolicy.cataloguedWatchUltra2("Samsung", "SM-L715F");
+        assertFalse(WatchActivationPolicy.usesWatchNfcAProfile(watch7, ultra2, false));
         assertEquals(WatchNfcSession.Path.OEM,
                 WatchActivationPolicy.select(36, true, true, true, false,
-                        WatchActivationPolicy.cataloguedWatchNfcAProfile("Samsung", "SM-L715F")));
+                        WatchActivationPolicy.usesWatchNfcAProfile(watch7, ultra2, false)));
+        assertTrue(WatchActivationPolicy.usesWatchNfcAProfile(watch7, ultra2, true));
+        assertEquals(WatchNfcSession.Path.WATCH_NFC_A,
+                WatchActivationPolicy.select(36, true, true, true, true,
+                        WatchActivationPolicy.usesWatchNfcAProfile(watch7, ultra2, true)));
     }
 
     @Test public void onlyDirectExperimentalRawRequiresAPrompt() {

@@ -793,15 +793,29 @@ public final class WatchActivity extends Activity {
         profile.setEnabled(!busy && store.load() == null);
     }
 
+    private void addWatchNfcAProfileButton() {
+        boolean enabled = WatchNfcRuntime.isWatchNfcAProfileEnabled(this);
+        String label = getString(R.string.watch7_compatibility_profile);
+        Button profile = button((enabled ? "✓ " : "") + label, () -> {
+            WatchNfcRuntime.setWatchNfcAProfileEnabled(this,
+                    !WatchNfcRuntime.isWatchNfcAProfileEnabled(this));
+            render();
+        });
+        profile.setSelected(enabled);
+        profile.setEnabled(!busy && store.load() == null);
+    }
+
     private void renderSettings() {
         addText(getString(R.string.settings), 18, Color.WHITE);
         button(getString(R.string.setup), () -> navigate(Screen.SETUP));
         button(getString(R.string.diagnostics), this::openDiagnostics);
-        if (!WatchNfcRuntime.usesWatchNfcAProfile() || activationPath() != WatchNfcSession.Path.WATCH_NFC_A) {
+        if (!WatchNfcRuntime.usesWatchNfcAProfile(this)
+                || activationPath() != WatchNfcSession.Path.WATCH_NFC_A) {
             addNfcProfileButton();
         }
+        if (WatchNfcRuntime.isGalaxyWatchUltra2()) addWatchNfcAProfileButton();
         button(getString(R.string.language), () -> navigate(Screen.LANGUAGE));
-        if (!WatchNfcRuntime.usesWatchNfcAProfile() && WatchNfcRuntime.isRawAvailable(this)) {
+        if (!WatchNfcRuntime.usesWatchNfcAProfile(this) && WatchNfcRuntime.isRawAvailable(this)) {
             boolean rawForced = WatchNfcRuntime.isRawModeForced(this);
             Button[] rawToggleHolder = new Button[1];
             rawToggleHolder[0] = button(rawForced ? "✓ " + getString(R.string.raw_mode) : getString(R.string.raw_mode), () -> {
@@ -812,7 +826,7 @@ public final class WatchActivity extends Activity {
             });
             rawToggleHolder[0].setSelected(rawForced);
         }
-        if (!WatchNfcRuntime.usesWatchNfcAProfile() && hasRawConsent()) {
+        if (!WatchNfcRuntime.isGalaxyWatch7() && hasRawConsent()) {
             button(getString(R.string.disable_experimental), () -> runTask(() -> {
                 WatchNfcSession.Pending current = store.load();
                 if (current != null && current.path.isRaw()) {
@@ -1391,7 +1405,7 @@ public final class WatchActivity extends Activity {
                 .append("\nNFC adapter: ").append(adapter != null).append('\n').append(adapterEvidence)
                 .append("\nNFC enabled: ").append(adapter != null && adapter.isEnabled())
                 .append("\nExperimental raw consent for current firmware: ")
-                .append(WatchNfcRuntime.usesWatchNfcAProfile()
+                .append(WatchNfcRuntime.usesWatchNfcAProfile(this)
                         ? "not required for this catalogued watch profile" : String.valueOf(hasRawConsent()))
                 .append("\nRaw NCI API: ").append(LegacyNfcDiagnostics.isRawNciApiAvailable(this))
                 .append("\nPolling method (foreground): ").append(LegacyNfcController.pollingMethod(this))
